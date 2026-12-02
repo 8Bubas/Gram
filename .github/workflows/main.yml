@@ -1,0 +1,21 @@
+name: build-gramjs
+on: workflow_dispatch
+jobs:
+  b:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 18
+      - run: git clone --depth 1 https://github.com/gram-js/gramjs .
+      - run: npm install --legacy-peer-deps
+      - run: NODE_ENV=production npx webpack
+      - run: |
+          cat webpack.config.js
+          mkdir out
+          find . -path ./node_modules -prune -o -type f \( -name '*gram*.js' -o -path './browser/*.js' \) -print -exec cp {} out/ \;
+          ls -la out
+      - uses: actions/upload-artifact@v4
+        with:
+          name: gramjs
+          path: out
